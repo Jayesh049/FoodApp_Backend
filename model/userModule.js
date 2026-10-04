@@ -1,24 +1,7 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
-const { DB_LINK } = require("../utilities/config");
-
-mongoose
-  .connect(DB_LINK, {
-    serverSelectionTimeoutMS: 20000,
-    family: 4,
-  })
-  .then(function () {
-    console.log("connected");
-  })
-  .catch(function (err) {
-    console.log("error", err.message || err);
-    if (err.code === "ETIMEOUT" || String(err.message).includes("querySrv")) {
-      console.log(
-        "MongoDB DNS timeout — check internet, VPN, firewall, or Atlas cluster not paused."
-      );
-    }
-  });
+// Mongo connection is owned by api.js → utilities/db.js (do not connect here).
 
 let userSchema = new mongoose.Schema({
   name: {

@@ -6,10 +6,12 @@
  *   node scripts/seed-plans.js --rag          # also index all plans in RAG (slow)
  *   COUNT=500 node scripts/seed-plans.js      # custom count
  */
-require("../model/userModule");
+require("dotenv").config();
 const mongoose = require("mongoose");
 const fs = require("fs");
 const path = require("path");
+const config = require("../utilities/config");
+const { connectDb } = require("../utilities/db");
 const FoodplanModel = require("../model/planModel");
 const { generatePlanBatch, FOOD_CATEGORIES } = require("../utilities/foodCategories");
 const { upsertPlanEmbedding } = require("../controller/suggestController");
@@ -43,9 +45,16 @@ function ensureSeedImages() {
 
 async function waitForDb(maxAttempts = 20) {
   if (mongoose.connection.readyState === 1) return;
+  try {
+    await connectDb(config.DB_LINK);
+    if (mongoose.connection.readyState === 1) return;
+  } catch (_err) {
+    /* fall through to poll/retry */
+  }
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
+      await connectDb(config.DB_LINK);
       await new Promise((resolve, reject) => {
         if (mongoose.connection.readyState === 1) {
           resolve();

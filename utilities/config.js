@@ -1,15 +1,26 @@
+function cleanEnv(value) {
+  let v = String(value).trim();
+  if (
+    (v.startsWith('"') && v.endsWith('"')) ||
+    (v.startsWith("'") && v.endsWith("'"))
+  ) {
+    v = v.slice(1, -1).trim();
+  }
+  return v;
+}
+
 function required(key) {
   const value = process.env[key];
   if (value === undefined || String(value).trim() === "") {
     throw new Error(`[config] Missing required env: ${key}`);
   }
-  return String(value).trim();
+  return cleanEnv(value);
 }
 
 function optional(key, fallback = "") {
   const value = process.env[key];
   if (value === undefined || String(value).trim() === "") return fallback;
-  return String(value).trim();
+  return cleanEnv(value);
 }
 
 function assertBootConfig() {

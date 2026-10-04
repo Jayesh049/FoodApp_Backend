@@ -2,6 +2,12 @@ require("dotenv").config();
 const config = require("./utilities/config");
 config.assertBootConfig();
 
+const { connectDb, getDbStatus } = require("./utilities/db");
+// Kick off Mongo as early as possible; routes load models afterward.
+connectDb(config.DB_LINK).catch(() => {
+  /* error stored in getDbStatus().lastError */
+});
+
 const express = require("express");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
@@ -85,8 +91,12 @@ app.use(
 app.use(
   "/uploads",
   express.static("uploads", {
+    maxAge: "7d",
+    etag: true,
+    lastModified: true,
     setHeaders(res, filePath) {
       res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+      res.setHeader("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400");
       try {
         const fd = fs.openSync(filePath, "r");
         const magic = Buffer.alloc(3);
@@ -142,14 +152,27 @@ app.get("/health", (req, res) => {
 
 app.get("/health/ready", async (req, res) => {
   try {
-    const mongoose = require("mongoose");
-    const dbReady = mongoose.connection.readyState === 1;
-    if (!dbReady) {
-      return res.status(503).json({ status: "not_ready", db: false });
+    const status = getDbStatus();
+    if (!status.connected) {
+      // One retry so a cold boot is not stuck forever after a transient failure.
+      try {
+        await connectDb(config.DB_LINK);
+      } catch (_err) {
+        /* keep lastError */
+      }
+    }
+    const again = getDbStatus();
+    if (!again.connected) {
+      return res.status(503).json({
+        status: "not_ready",
+        db: false,
+        readyState: again.readyState,
+        error: again.lastError || "MongoDB is not connected. Check DB_LINK and Atlas Network Access.",
+      });
     }
     res.status(200).json({ status: "ready", db: true });
   } catch (err) {
-    res.status(503).json({ status: "not_ready", message: err.message });
+    res.status(503).json({ status: "not_ready", db: false, message: err.message });
   }
 });
 
