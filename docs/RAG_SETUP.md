@@ -20,7 +20,7 @@ ollama serve
 
 Verify: open `http://127.0.0.1:11434/api/tags` — both models should appear.
 
-Optional env overrides in `.env` or `secrets.js`:
+Optional settings in local `.env` or the API host environment:
 
 ```
 OLLAMA_BASE_URL=http://127.0.0.1:11434
@@ -67,32 +67,13 @@ VECTOR_INDEX_NAME=your_index_name
 
 ---
 
-## 3. Set admin user (MongoDB Compass / Atlas)
+## 3. Prepare a demo administrator
 
-Only admins can reindex and manage plans/sections/media:
+Use a disposable local database with synthetic plans. Set the API's private admin seeding variables as described in [the deployment guide](DEPLOY.md). Keep account details out of issue reports.
 
-```js
-db.foodusermodels.updateOne(
-  { email: "your-admin@gmail.com" },
-  { $set: { role: "admin" } }
-)
-```
+## 4. Index the demo catalog
 
-Collection name may vary (lowercase plural of model). Check your `FooduserModel` collection in Compass.
-
----
-
-## 4. First-time indexing
-
-1. Login as admin in the frontend
-2. Call reindex (Postman or curl with JWT):
-
-```bash
-curl -X POST http://localhost:3000/api/v1/suggest/reindex \
-  -H "Authorization: Bearer YOUR_JWT_TOKEN"
-```
-
-This embeds all plans + reviews into `rag_documents`.
+Sign in with the local admin account. Open the client's `/admin/rag` route and use its reindex action. The API route is `POST /api/v1/suggest/reindex`. It requires an administrator session and the CSRF header for the write. Review the target database before reindexing. Embeddings are stored in `rag_documents`.
 
 ---
 
@@ -102,7 +83,7 @@ This embeds all plans + reviews into `rag_documents`.
 curl http://localhost:3000/api/v1/suggest/health
 ```
 
-Or from the Backend folder:
+Or from the API repository root:
 
 ```bash
 npm run check-rag
@@ -125,10 +106,10 @@ Expected when ready:
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| GET | `/api/v1/suggest/health` | Public | Diagnostics |
-| POST | `/api/v1/suggest/query` | Public | RAG chat suggestions |
+| GET | `/api/v1/suggest/health` | No login required | Diagnostics |
+| POST | `/api/v1/suggest/query` | CSRF check applies | RAG chat suggestions |
 | POST | `/api/v1/suggest/reindex` | Admin | Rebuild embeddings |
-| GET | `/api/v1/plan/semantic-search?q=...` | Public | Plan-only vector search |
+| GET | `/api/v1/plan/semantic-search?q=...` | No login required | Plan-only vector search |
 
 ---
 
@@ -138,7 +119,7 @@ Expected when ready:
 |-------|-----|
 | `501` vector search | Create Atlas vector index (step 2) |
 | `503` Ollama | Run `ollama serve` and pull models |
-| `403` on reindex | Set `role: "admin"` on your user |
+| `403` on reindex | Confirm the administrator session and CSRF header |
 | Empty semantic results | Run reindex after index is created |
 | `docCount: 0` | Admin reindex required |
 

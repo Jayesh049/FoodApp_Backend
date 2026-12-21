@@ -1,6 +1,6 @@
 # FoodApp Backend — Architecture
 
-For a non-technical overview, see the root [README.md](../README.md).  
+For a non-technical overview, see the root [README.md](../README.md).
 Frontend: [FoodApp_Frontend](https://github.com/Jayesh049/FoodApp_Frontend).
 
 ## System context
@@ -19,7 +19,6 @@ flowchart LR
 | Path | Role |
 |------|------|
 | `api.js` | App bootstrap: middleware, routers, listen |
-| `app.js` | Alternate/legacy entry (prefer `api.js` via `npm start`) |
 | `routes/` | Express routers (`/api/v1/...`) |
 | `controller/` | Request handlers / business orchestration |
 | `model/` | Mongoose schemas |
@@ -132,6 +131,6 @@ Treat incomplete items as **in progress**, not finished claims.
 ## Local run checklist
 
 1. Copy `.env.example` → `.env` and fill required vars.
-2. `npm install` && `npm start`.
-3. Point frontend `FRONTEND_URL` / proxy at this origin (default port `3000`).
+2. Run `npm ci` and then `npm start`.
+3. Set API `FRONTEND_URL` to the browser origin (default `http://localhost:3001`) and client `VITE_API_ORIGIN` to the API origin (default `http://localhost:3000`).
 4. Confirm no `.env` / `secrets.js` in `git status` before push.

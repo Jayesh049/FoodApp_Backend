@@ -1,6 +1,6 @@
 # Threat model (short)
 
-Scope: FoodApp demo API + CRA frontend as reviewed in hardening phases P0–P2.
+Scope: FoodApp demo API + React and Vite frontend as reviewed in hardening phases P0–P2.
 
 ## Assets
 - User accounts (email, password hash, role)
@@ -19,7 +19,7 @@ Scope: FoodApp demo API + CRA frontend as reviewed in hardening phases P0–P2.
 | ID | Risk | Control |
 |----|------|---------|
 | T1 | Credential stuffing / weak storage | bcrypt; auth rate limit; no password in API responses |
-| T2 | Session theft via XSS | httpOnly cookie + Bearer; avoid storing secrets in JS (JWT in cookie preferred long-term) |
+| T2 | Session theft via XSS | HTTP-only JWT cookie, CSRF checks for protected writes and session version checks |
 | T3 | IDOR on bookings/delivery | Protect routes; bind owner; admin-only status flips |
 | T4 | Fake payment confirm | HMAC verify with `KEY_SECRET`; confirm only owned bookings |
 | T5 | Secret leak in git | Env-only; rotate exposed values; scrub PoC copies |
@@ -33,5 +33,5 @@ Scope: FoodApp demo API + CRA frontend as reviewed in hardening phases P0–P2.
 - Perfect a11y / Lighthouse 100
 
 ## Residual
-- Nested `foodAppFrontend/Backend` and `poc/` are legacy; prefer root `Backend/`.
-- JWT is an httpOnly cookie. Mutating routes check a CSRF cookie/header. Logout bumps `tokenVersion`.
+- The API and client are separate repositories. Keep credentials and real user data outside both repositories.
+- JWT is an httpOnly cookie. Protected writes check a CSRF cookie/header. Logout bumps `tokenVersion`.

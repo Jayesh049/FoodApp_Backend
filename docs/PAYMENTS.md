@@ -1,36 +1,16 @@
-# Payments (Razorpay)
+# Meal plan payment flow
 
-## Flow
-1. Authenticated user `POST /api/v1/booking/` with cart items (plan id and quantity). The server ignores any client `price`. It reads each plan from Mongo and charges `price * quantity` minus the stored discount, the same formula as the cart.
-2. The server stores that Razorpay order id with exactly those booking ids, then creates a Razorpay order for that paise amount.
-3. Browser opens Razorpay Checkout with `order_id` and public `KEY_ID` (`GET /api/getkey`).
-4. On success, FE `POST /api/v1/booking/verification` with the Razorpay signature. The server confirms only the bookings linked to that order and owned by `req.userId`.
-5. `POST /api/v1/booking/webhook` accepts `payment.captured` with a raw-body HMAC using `WEBHOOK_SECRET`. It uses the same confirm function.
+The [booking controller](https://github.com/Jayesh049/FoodApp_Backend/blob/main/controller/bookingController.js) orchestrates checkout. Use provider test mode and synthetic data for demonstrations.
 
-## Signature verify (server)
+1. The authenticated user submits plan IDs and quantities to `POST /api/v1/booking/`. The API looks up stored prices and discounts. It can reuse an existing order when given the same user and idempotency key.
+2. The API creates pending bookings, requests an INR order from Razorpay and then stores that order ID with the user and booking IDs. An interruption between those writes needs separate recovery testing.
+3. The client loads the public key from `GET /api/getkey`. The API checks the callback signature at `POST /api/v1/booking/verification` before attempting confirmation. The webhook at `POST /api/v1/booking/webhook` checks the raw body with its own secret.
+4. [Shared confirmation](https://github.com/Jayesh049/FoodApp_Backend/blob/main/utilities/confirmCheckout.js) validates the requesting user when present and checks requested booking IDs against the stored order. It updates linked pending bookings, records payment and updates checkout status. It records a duplicate event if it has already seen the payment or the checkout is paid.
 
-Checkout:
+## Failure handling
 
-```text
-digest = HMAC_SHA256(KEY_SECRET, `${orderCreationId}|${razorpayPaymentId}`)
-```
+The [transaction wrapper](https://github.com/Jayesh049/FoodApp_Backend/blob/main/utilities/moneyTransaction.js) prefers a MongoDB transaction. A standalone database may fall back to independent writes. Duplicate detection and atomic updates are separate properties.
 
-Webhook:
+When the browser closes early, an administrator can reconcile pending checkouts older than the default 15 minutes via `POST /api/v1/booking/reconcile` or the API's reconciliation script. The current code checks the provider's order status. It tries to confirm a paid order when payment details are available, skips a paid order with no payment ID, and marks an unpaid order failed. Reconciliation changes state. Use isolated fixtures when testing it.
 
-```text
-digest = HMAC_SHA256(WEBHOOK_SECRET, rawBody)
-header = X-Razorpay-Signature
-```
-
-A mismatch is 400 and a `rejected` payment event. Confirm and booking update run in one Mongo transaction when the server is a replica set. A duplicate payment id returns success and does not confirm again.
-
-## Ownership
-Foreign booking ids or another user's order return **403**. Confirmation updates only linked bookings still in `pending`.
-
-## If the browser closes
-Admin `POST /api/v1/booking/reconcile`, or `node scripts/reconcile-payments.js`, loads pending checkouts older than 15 minutes. Paid Razorpay orders confirm. The rest are marked `failed`.
-
-Payment events (`captured`, `duplicate`, `rejected`) are admin-only at `GET /api/v1/booking/events`.
-
-## Test keys
-Use Razorpay **test** `KEY_ID` / `KEY_SECRET` / `WEBHOOK_SECRET` in local `.env`. Never commit live keys.
+Administrators can inspect recent events at `GET /api/v1/booking/events`. Compare this behavior with the [tests](https://github.com/Jayesh049/FoodApp_Backend/blob/main/tests/interviewProof.test.js). Test mode needs `KEY_ID`, `KEY_SECRET` and `WEBHOOK_SECRET` on the API. Never add these private settings to the browser bundle.

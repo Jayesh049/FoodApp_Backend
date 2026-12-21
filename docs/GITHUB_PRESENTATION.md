@@ -1,28 +1,10 @@
-# GitHub presentation checklist (Phase 4)
+# Project links for maintainers
 
-In-repo README badges and screenshots are ready. These settings are on GitHub itself and need a signed-in owner (no token was available in this environment).
+Use the [API](https://github.com/Jayesh049/FoodApp_Backend) as the main entry point for the checkout design. Link the [client](https://github.com/Jayesh049/FoodApp_Frontend) for the browser flow. Confirm that the [hosted demo](https://foodapp-frontend-z1zg.onrender.com/) loads plans before sharing it.
 
-## FoodApp_Backend
+| Repository | Suggested description | Topics |
+| --- | --- | --- |
+| FoodApp_Backend | Express meal plan API with server-side pricing, Razorpay confirmation and checkout reconciliation. | nodejs, express, mongodb, razorpay, payments |
+| FoodApp_Frontend | React and TypeScript storefront for vegetarian plans with cart management and guarded booking routes. | react, typescript, vite, playwright, accessibility |
 
-- **Description:** `Express API for vegetarian meal plans — server-priced Razorpay checkout, httpOnly JWT, CSRF, webhook + reconcile.`
-- **Homepage:** `https://foodapp-frontend-z1zg.onrender.com`
-- **Topics:** `nodejs`, `express`, `mongodb`, `react`, `razorpay`, `jwt`, `rag`
-- **Where:** repo → ⚙️ → General → Description / Website / Topics
-
-## FoodApp_Frontend
-
-- **Description:** `React (Vite) vegetarian meal-plan UI — live demo with server-priced checkout and httpOnly session cookies.`
-- **Homepage:** `https://foodapp-frontend-z1zg.onrender.com`
-- **Topics:** `nodejs`, `express`, `mongodb`, `react`, `razorpay`, `jwt`, `rag`
-- **Where:** repo → ⚙️ → General → Description / Website / Topics
-
-## Profile pin
-
-1. Open your GitHub profile → Customize your pins.
-2. Pin **FoodApp_Backend** and **FoodApp_Frontend**.
-
-Old Netlify homepage (`eatfitfoodapp.netlify.app`) should be replaced with the Render live URL above.
-
-## After first push of CI workflows
-
-Badges on each README point at `actions/workflows/ci.yml`. They turn green once the new workflow runs on `main`/`master`.
+Use synthetic data in screenshots. Label local performance results with the build, test device and date. The API workflow runs tests and the client workflow runs a build. Browser checks require their own run.
