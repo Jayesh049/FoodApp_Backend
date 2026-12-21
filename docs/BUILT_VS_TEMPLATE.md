@@ -1,25 +1,17 @@
-# What I built vs template
+# Project origins and scope
 
-Honest scope for reviewers. Linked from the top of each README.
+This project began with a Create React App shell, a learning API built in Express and MongoDB, and visual assets from the Genrich restaurant design. The current client uses Vite and TypeScript.
 
-## Started from
-- Create React App frontend shell (later moved to Vite)
-- Custom Express + Mongo learning/API codebase (bookings, plans, auth)
-- Genrich restaurant UI assets as a visual base
+## What changed
 
-## Substantially built / redesigned
-- Veg-focused plans UX (PhotoHero, Dish Cinema/Story, Plans/Contact/Suggestions)
-- Auth hardening: bcrypt, env-only secrets, httpOnly cookies, CSRF, CORS allowlist, Helmet
-- Authz: booking/user/delivery ownership and admin gates
-- Payments: server-side pricing, Razorpay HMAC + webhook + idempotent confirm + reconcile; optional Stripe
-- RAG suggestions (Ollama + Atlas vector index) with name-search fallback
-- TypeScript frontend (`allowJs: false`), React Router v6, lazy routes
-- HTTP integration tests (supertest + mongodb-memory-server), Playwright E2E
-- OpenAPI at `/api/docs`, Docker Compose (API + Mongo + seed)
-- Portfolio packaging: threat model, payments doc, Lighthouse/axe sheet, CI workflows
+| Area | Work in the two repositories |
+| --- | --- |
+| Storefront | Vegetarian plan catalog, photo-led home sections, dish stories, suggestions, cart and lazy routes. |
+| Access | Cookie sessions, CSRF handling, restricted admin screens, ownership checks and API roles. |
+| Payments | Stored-plan pricing, Razorpay order creation, callbacks, webhooks and reconciliation. The API also has optional Stripe support. |
+| Suggestions | Optional Ollama and Atlas vector search with a plan-name fallback. |
+| Delivery | HTTP tests, Playwright specifications, API documentation, an API Dockerfile, CI workflows and screenshots. |
 
-## Still deferred / not claiming
-- Formal third-party security audit
-- Production multi-tenant SaaS scale
-- Buy→pay GIF on the README (optional; screenshots cover the first screen)
-- “$200k offer guaranteed by this repo alone”
+## Limits
+
+The project demonstrates a booking flow. The repository documents no independently audited payment guarantee, production traffic figures or external security assessment. The [deployment guide](DEPLOY.md) covers the two separate repositories. See the [architecture](ARCHITECTURE.md) and [payment notes](PAYMENTS.md) for implementation details.

@@ -4,17 +4,17 @@
 
 ```bash
 # FE :3001 + BE :3000
-cd foodAppFrontend
+# Run from the FoodApp_Frontend repository root
 npx playwright test e2e/a11y-axe.spec.js
 ```
 
-Latest: **3/3 passed** (Home, All Plans, Login) — no critical/serious WCAG 2 A/AA violations after fixes (suggestion chips role, contact select label, login nested links, Dish Cinema thumb names).
+Previously recorded result (rerun for a new build): **3/3 passed** (Home, All Plans, Login) — no critical/serious WCAG 2 A/AA violations after fixes (suggestion chips role, contact select label, login nested links, Dish Cinema thumb names).
 
 ## Lighthouse (Chrome DevTools)
 
 1. Open `http://localhost:3001/` and `/allPlans` in incognito.
 2. DevTools → Lighthouse → Analyze.
-3. Paste scores below.
+3. Record the date, build commit, preset and results. The table below records an earlier local run.
 
 | Page | Perf | A11y | BP | SEO | Date | Notes |
 |------|------|------|----|-----|------|-------|
